@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Temperament Pairings in Marriage (with blends)</title>
+<style>
+:root{--bg:#faf9f6;--fg:#1f1d1a;--muted:#6b665e;--card:#fff;--line:#d9d5cc;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1a18;--fg:#f0ede6;--muted:#a09a8e;--card:#262421;--line:#403c36}}
+:root[data-theme="dark"]{--bg:#1b1a18;--fg:#f0ede6;--muted:#a09a8e;--card:#262421;--line:#403c36}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Georgia,'Times New Roman',serif;line-height:1.5}
+main{max-width:900px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 4px}
+p.sub{margin:0 0 14px;color:var(--muted);font-size:.9rem}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;font-family:system-ui,sans-serif}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:5px 11px;border-radius:16px;font-size:.78rem;cursor:pointer}
+.tabs button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 18px;margin-bottom:14px;font:.78rem system-ui,sans-serif;color:var(--muted)}
+.sliders label{display:flex;flex-direction:column;gap:2px}
+.sliders input{width:100%}
+.sliders b{color:var(--fg)}
+.wrap{overflow-x:auto;padding-bottom:4px}
+table{border-collapse:separate;border-spacing:2px}
+th{font:600 .68rem system-ui,sans-serif;white-space:nowrap;color:var(--muted)}
+th.r{text-align:center;width:60px}
+th.c{height:48px;width:30px;min-width:30px;max-width:30px;padding:0;position:relative}
+th.r{position:relative;padding:0}
+th .u{position:absolute;left:50%;top:50%;white-space:nowrap;transform:translate(-50%,-50%) rotate(-45deg)}
+.u{display:inline-block;transform:rotate(-45deg)}
+.dia{position:relative;margin:0 auto}
+.dia table{position:absolute;left:50%;top:50%;width:max-content;transform:translate(-50%,-50%) rotate(45deg)}
+.lb{position:absolute;top:6px;font:600 .8rem system-ui,sans-serif;color:var(--muted)}
+.lb.l{left:6px}
+.lb.r{right:6px}
+th.hl{color:var(--fg)}
+td{width:30px;height:30px;min-width:30px;border-radius:5px;cursor:pointer;border:2px solid transparent;text-align:center;font:600 .64rem system-ui,sans-serif;color:#1a1a1a}
+td,th{transition:opacity .15s}
+.dim{opacity:.2}
+td:hover,td.active{border-color:var(--fg)}
+
+.legend{display:flex;align-items:center;gap:8px;margin:12px 0 16px;font:.78rem system-ui,sans-serif;color:var(--muted)}
+.bar{flex:0 1 200px;height:10px;border-radius:5px;background:linear-gradient(90deg,hsl(0 70% 70%),hsl(60 70% 70%),hsl(120 55% 65%))}
+#detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-height:300px}
+#detail h2{margin:0 0 2px;font-size:1.1rem}
+#detail .t{margin:0 0 8px;font-style:italic;color:var(--muted)}
+#detail p{margin:0 0 8px;white-space:pre-line}
+#detail .s{font:.8rem system-ui,sans-serif;color:var(--muted)}
+.hint{color:var(--muted)}
+.meters{margin:10px 0;font:.8rem system-ui,sans-serif}
+.m{display:flex;align-items:center;gap:10px;margin:4px 0}
+.m span{flex:0 0 215px;color:var(--muted)}
+.m i{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:block}
+.m u{display:block;height:100%}
+.m b{flex:0 0 28px;font-weight:600;text-align:right}
+.note{margin-top:14px;font:.78rem system-ui,sans-serif;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+<h1>Temperament Pairings in Marriage</h1>
+<p class="sub">16 types (4 pure + 12 blends) give 136 unique pairings. Hover to preview a cell, click to pin it. Blends read “primary/secondary,” e.g. Mel/San is mostly Melancholic with a Sanguine side.</p>
+<div class="tabs" id="mode"></div>
+<p class="sub" id="modehint" style="margin:0 0 10px;min-height:1.5em">Symmetric: each pair reads the same in either order.</p>
+<div class="tabs" id="tabs"></div>
+<p class="sub" style="margin:0 0 6px">Priorities for the Overall color (drag to reweight; weights are normalized to 100%):</p>
+<div class="sliders" id="sliders"></div>
+<div class="wrap"><div class="dia" id="dia"><span class="lb l" id="lbl">Partner A</span><span class="lb r" id="lbr">Partner B</span><table id="grid"></table></div></div>
+<div class="legend"><span>Lower</span><div class="bar"></div><span>Higher</span></div>
+<div id="detail"><p class="hint">Hover over a cell to see the pairing.</p></div>
+<p class="note">The four temperaments are an ancient framework, not validated science. Axes reflect a Catholic framing of marriage: children and their formation, mutual holiness, mutual charity, and repentance and forgiveness. Scores are rough judgments. Every one of the 136 pairings is scored and written individually. The Overall color is a weighted geometric mean of the four scores (which favors well-roundedness: one weak axis drags the total down), using the slider weights (25% each by default). Traditional mode models one framework among several: it adjusts each pair’s scores for how each partner fits their role (head and provider, mother and homemaker) and for the gap in assertiveness, and composes each note from role notes plus the base pairing note. It is a modeled layer, not 256 separately written notes.</p>
+</main>
+<script>
+const N=["Sanguine","Choleric","Melancholic","Phlegmatic"],A=["San","Cho","Mel","Phl"];
+// key: [title, description, growth note, peace, growth, like, accomplish]
+const B={
+"0-0":["Fun, but chaotic","They share an easy chemistry, spontaneity, and a social, joyful home life. The trouble is follow-through: bills, schedules, and difficult conversations get postponed because neither wants to be the buzzkill. They need to build structure on purpose, since neither will supply it naturally.","Neither partner naturally supplies discipline or depth, so both stay in their comfort zone. Growth happens only if they deliberately build structure and have the hard conversations they’d rather skip.",8,3,9,3],
+"1-1":["Powerhouse or power struggle","Two driven, decisive people can accomplish a great deal together and respect each other’s competence. But both want to lead, both hate losing, and neither backs down easily, so conflicts can become contests. This pairing works when they divide domains clearly and learn to concede gracefully.","Conflict forces each to confront stubbornness, but most of the friction is wasted on winning. Growth comes when they learn to yield, which neither does easily.",3,4,5,9],
+"2-2":["Deep, but heavy","They understand each other’s need for depth, order, and quiet, and they tend to be loyal and thoughtful. The risk is a shared tendency toward pessimism, perfectionism, and silent resentment. Without outside perspective or deliberate lightness, they can feed each other’s worries and withdraw into separate corners.","They validate each other’s standards and worries without challenging them. Without an outside spark, perfectionism and pessimism deepen rather than loosen.",6,3,6,5],
+"3-3":["Peaceful, but stagnant","Home is calm, conflict is rare, and both are patient and easygoing. The danger is that nobody initiates: decisions drift, problems go unaddressed, and the marriage can settle into comfortable routine. They need someone willing to say “let’s actually do this.”","Comfort is high but nothing pushes either partner out of passivity. This is the pairing most at risk of years of pleasant standing still.",8,2,7,2],
+"0-1":["High energy, mismatched priorities","Both are outgoing and action-oriented, so they rarely get bored together. The Choleric wants results while the Sanguine wants enjoyment, which can lead to the Choleric feeling like the only adult and the Sanguine feeling controlled. They do well when the Choleric lightens up and the Sanguine takes commitments seriously.","Each exposes the other’s blind spot: the Choleric learns to play and relax, the Sanguine learns accountability and follow-through. It stretches both, if they stay out of the control-versus-freedom fight.",5,6,7,7],
+"0-2":["Opposites with real potential","The Sanguine brings warmth, humor, and spontaneity that can lift the Melancholic, while the Melancholic offers depth, stability, and careful planning. Friction arises when the Sanguine seems shallow or flaky to the Melancholic, and the Melancholic seems critical or gloomy to the Sanguine. It works when each values what the other supplies rather than trying to change it.","The strongest growth pairing. The Sanguine draws the Melancholic out of gloom and perfectionism toward joy and risk, while the Melancholic teaches the Sanguine depth, planning, and commitment.",5,9,7,6],
+"0-3":["Easygoing and affectionate","This is usually a gentle match: the Sanguine provides spark and social energy, and the Phlegmatic is a patient, accepting audience who isn’t threatened by the Sanguine’s exuberance. The weak spot is initiative, because the Sanguine starts many things and the Phlegmatic rarely pushes back or steers. Important matters may get neglected without anyone noticing.","The Sanguine can energize the Phlegmatic into action, and the Phlegmatic offers calm that steadies the Sanguine. But the Phlegmatic rarely pushes back, so growth is gentle and easy to skip.",8,5,8,4],
+"1-2":["Competent, but tense","Both are serious and goal-oriented, and together they can run a very effective household. The Choleric’s bluntness can wound the sensitive Melancholic, though, while the Melancholic’s criticism and slow, careful deliberation can frustrate the Choleric. Success depends on the Choleric softening delivery and the Melancholic voicing concerns directly instead of stewing.","Friction is real but productive: the Choleric learns sensitivity and patience, the Melancholic learns to speak directly and act despite doubt.",4,7,5,8],
+"1-3":["Leader and follower, for better or worse","The Choleric supplies drive and direction and the Phlegmatic supplies calm and flexibility, so day-to-day life often runs smoothly. The risk is imbalance: the Phlegmatic may quietly resent being steamrolled, and the Choleric may mistake passive agreement for genuine buy-in. Health here requires the Choleric to actively seek the Phlegmatic’s real opinion.","The Choleric can draw the Phlegmatic into initiative and assertiveness, and the Phlegmatic can teach the Choleric to listen and slow down, but only if the Phlegmatic’s voice is actively invited.",6,6,6,7],
+"2-3":["Quiet and stable, but under-expressed","Both are reserved and conflict-averse, so the relationship tends to be steady, respectful, and low-drama. The Melancholic’s high standards and the Phlegmatic’s passivity can create a subtle dynamic of unspoken disappointment. They benefit from making emotional expression and initiative explicit rather than assuming the other will pick up on cues.","Mutual patience makes a safe space, and the Melancholic’s depth can slowly inspire the Phlegmatic. But neither pushes hard, so growth is modest unless they make it intentional.",7,4,6,5]
+};
+const OLD=[0,1,2,3].map(i=>[i]);
+for(let i=0;i<4;i++)for(let j=0;j<4;j++)if(i!=j)OLD.push([i,j]);
+const oi=t=>OLD.findIndex(o=>o.join()==t.join());
+const T=[];
+for(const p of [1,2,0,3])for(const s of [1,2,0,3])T.push(s==p?[p]:[p,s]);
+const nm=t=>t.map(i=>N[i]).join("–"),sh=t=>t.map(i=>A[i]).join("/");
+const wt=t=>t.length==1?[[t[0],1]]:[[t[0],.65],[t[1],.35]];
+const key=(x,y)=>Math.min(x,y)+"-"+Math.max(x,y);
+function info(a,b){
+  const agg={};
+  for(const[x,p]of wt(a))for(const[y,q]of wt(b)){const k=key(x,y);agg[k]=(agg[k]||0)+p*q}
+  const list=Object.entries(agg).sort((p,q)=>q[1]-p[1]);
+  const ax=[0,0,0,0];
+  for(const[k,v]of list)for(let m=0;m<4;m++)ax[m]+=v*B[k][3+m];
+  return{list,ax,v:[.2*ax[0]+.4*ax[1]+.2*ax[2]+.2*ax[3],...ax]};
+}
+const E={
+'0-4':['Party with a plan','Shared sociable energy, with a Choleric streak that adds some drive; both still chase fun and big ideas over details.',7,4,8,5],
+'0-5':['Two talkers, one deeper','Shared warmth and expressiveness; the partner’s melancholic edge adds depth and moods the Sanguine can lighten or sidestep.',6,5,8,4],
+'0-6':['Sunny and unbothered','Very harmonious and fun, but with two spontaneous, easygoing people, bills and big decisions quietly drift.',9,2,9,3],
+'0-7':['Charming and driven','The charismatic Choleric gives direction and the Sanguine gives joy; productive if the Sanguine accepts some structure.',6,5,8,6],
+'0-8':['Free spirit, exacting partner','The perfectionist driver pushes the Sanguine to follow through, but criticism can feel like a cold shower.',4,7,5,7],
+'0-9':['Fun meets steady resolve','Calm determination anchors the Sanguine; they get along unless the partner digs in on rules.',7,6,7,6],
+'0-10':['Warm and thoughtful','The Melancholic’s depth comes softened by a sociable side, so the Sanguine gets depth without much gloom.',7,7,8,5],
+'0-11':['Spontaneity versus standards','High standards and a driven streak make the Sanguine feel judged; real growth if each respects what the other brings.',3,7,5,7],
+'0-12':['Gentle opposites','A quiet, steady partner gives the Sanguine stability without pressure, though the social calendar may overwhelm them.',7,7,7,4],
+'0-13':['Easy social duo','Lots of laughter and little urgency; pleasant, but neither pushes the other to change.',9,3,9,3],
+'0-14':['Calm with a quiet backbone','The steady partner can finally push back when the Sanguine drifts, offering gentle accountability.',7,6,7,5],
+'0-15':['Spark and reserve','The Sanguine draws out a careful, reserved partner; patient and loyal, though sometimes overwhelmed.',7,6,7,4],
+'1-4':['Lively, but both lead','Sanguine warmth softens the competition, yet two strong wills still clash over who steers.',5,5,7,8],
+'1-5':['Driver and dreamer','The moody, creative partner is stung by the Choleric’s bluntness; the Choleric learns sensitivity, the partner learns resilience.',4,6,6,6],
+'1-6':['Driver and easygoing charmer','The warm, laid-back partner absorbs the Choleric’s intensity; the risk is the Choleric running everything.',7,5,7,6],
+'1-7':['Two leaders, one charming','Charm eases the power struggle, but both still want to win; a highly productive team.',5,5,7,9],
+'1-8':['Formidable and intense','Sharp, results-focused, and critical; they achieve a lot but can grind each other down.',3,5,5,9],
+'1-9':['Power with patience','The partner’s calm persistence tempers confrontations, making a strong, steady team.',6,6,6,9],
+'1-10':['Bold and sensitive','The Melancholic’s depth is leavened with warmth; the Choleric must soften delivery, and both grow.',5,7,6,7],
+'1-11':['Demanding and exacting','Both hold high standards and tension flares over criticism; very capable, low on warmth.',3,6,4,9],
+'1-12':['Driver and quiet thinker','A reserved, steady partner won’t fight back, so concerns go unspoken unless the Choleric asks.',5,6,5,7],
+'1-13':['Leader and agreeable friend','An accepting partner follows readily; harmony is high, growth modest unless the partner speaks up.',7,4,7,6],
+'1-14':['Driver meets quiet firmness','The partner can hold their ground when pushed, a rare equal check on the Choleric.',6,7,6,8],
+'1-15':['Driver and cautious partner','The reserved partner gets steamrolled but offers valuable caution the Choleric needs.',5,6,5,7],
+'2-4':['Depth meets dash','The bold Sanguine side pulls the Melancholic out of their shell, though it can feel pushy.',5,8,6,6],
+'2-5':['Kindred feelers','Both emotional and expressive; the Sanguine side lifts moods, but shared mood swings are a risk.',6,6,8,5],
+'2-6':['Quiet depth, gentle sun','A relaxed, warm partner soothes the Melancholic’s worries without challenging them much.',8,7,7,5],
+'2-7':['Careful and charismatic','The persuasive driver adds momentum while the Melancholic supplies the plan; push versus caution causes friction.',5,7,6,8],
+'2-8':['Serious and strategic','Shared analytical focus and exacting standards get results, with a risk of joylessness.',5,5,6,8],
+'2-9':['Planner and steady driver','A calm, decisive partner provides stability and follow-through with little drama.',7,6,6,7],
+'2-10':['Deep and warm','Shared depth, with the partner’s sociable side adding lightness.',7,5,8,5],
+'2-11':['Perfectionists in tandem','Shared high standards make a capable team but invite mutual criticism.',4,4,5,8],
+'2-12':['Quiet and withdrawn','Calm and reserved, but little initiative; the risk is slow drift into isolation.',7,3,6,4],
+'2-13':['Thoughtful meets mellow','A warm, easy partner smooths worry, though neither pushes much change.',8,5,7,4],
+'2-14':['Careful and steady','A calm partner with quiet resolve; dependable and stable.',7,5,6,6],
+'2-15':['Reserved and careful','Both introverted, loyal, and risk-averse; very safe, with little change.',7,3,6,4],
+'3-4':['Calm meets spark','The energetic partner supplies momentum; the Phlegmatic may feel rushed but benefits from the push.',6,7,7,6],
+'3-5':['Steady and expressive','The Phlegmatic’s calm cushions mood swings; supportive, though neither forces change.',7,6,7,4],
+'3-6':['Mellow and merry','Easy and low-effort; both go with the flow, and little gets challenged.',9,3,8,3],
+'3-7':['Charismatic leader, calm partner','The persuasive driver pulls the Phlegmatic into action, which works if not overbearing.',6,7,7,7],
+'3-8':['Calm and exacting','The driven, critical partner leaves the Phlegmatic withdrawing under pressure.',5,6,4,7],
+'3-9':['Steady and determined','A calm partner with firmness; quiet teamwork.',7,5,6,7],
+'3-10':['Gentle and thoughtful','Harmonious warmth with depth, at a slow pace.',8,5,7,4],
+'3-11':['Calm and critical','High standards from the partner leave the Phlegmatic feeling judged.',5,5,4,6],
+'3-12':['Quiet harmony','Peaceful but passive; the risk is stagnation.',8,3,6,3],
+'3-13':['Cozy and sociable','Calm with friends and low drive.',9,2,8,2],
+'3-14':['Calm with quiet resolve','A steady pair where the partner finally initiates.',8,4,7,5],
+'3-15':['Reserved and unhurried','Careful, loyal, peaceful, with little challenge.',8,3,6,3],
+'4-4':['Loud, fun, competitive','Two bold, sociable types: exciting, but both want the spotlight.',5,4,7,6],
+'4-5':['Boldness meets sensitivity','The bold one energizes while the moody one needs gentleness; they stretch each other.',5,5,7,5],
+'4-6':['Energetic and easygoing','The easygoing partner absorbs the energy; fun, with little friction.',7,4,8,5],
+'4-7':['Charismatic power couple','Magnetic and driven; they achieve a lot, though both crave control.',5,5,8,8],
+'4-8':['Spark and strategy','Enthusiasm meets perfectionism; effective, but critique stings.',4,6,6,8],
+'4-9':['Bold and steady','The calm, firm partner steadies the bold one.',6,5,7,7],
+'4-10':['Dash and depth','Boldness draws out depth and the thoughtful partner gives it roots; strong mutual growth.',5,8,7,6],
+'4-11':['Fun versus standards','Exacting standards meet a free-spirited streak; friction, but real stretching.',3,7,5,7],
+'4-12':['Outgoing and reserved','The outgoing partner draws out a quiet one, who offers calm in return.',6,7,6,5],
+'4-13':['Lively and laid-back','Easy, upbeat, and low-conflict, with little structure.',8,4,8,4],
+'4-14':['Energy and quiet firmness','The partner’s calm resolve gives the energetic one a steady counterweight.',7,6,7,6],
+'4-15':['Bold, patient partner','A patient, careful partner tempers the boldness; supportive and mildly stretching.',6,6,6,5],
+'5-5':['Emotional rollercoaster','Expressive and sensitive; deeply connected, but moods amplify each other.',4,4,8,3],
+'5-6':['Warm and gentle','A relaxed partner cushions the moods; affectionate, not very driven.',7,5,8,4],
+'5-7':['Sensitive and strong','The charismatic driver can bruise the sensitive one, who adds depth in return.',4,6,6,6],
+'5-8':['Artist and analyst','Creativity meets rigor; the analyst can seem cold and the artist unfocused.',4,6,6,7],
+'5-9':['Expressive, calm anchor','The steady partner grounds the expressive one with quiet strength.',6,6,7,6],
+'5-10':['Kindred creatives','Shared depth and expressiveness; they understand each other, though they may feed each other’s worries.',6,6,8,5],
+'5-11':['Feeling and exacting','Sensitivity meets high standards; hurts can follow, but so can refinement.',4,6,5,6],
+'5-12':['Expressive and withdrawn','The expressive one draws out a quiet partner, who offers calm.',6,6,6,4],
+'5-13':['Sensitive meets mellow','Gentle and affectionate, with little push for change.',8,5,7,3],
+'5-14':['Moody and steady','The steady partner anchors the moods and can quietly hold firm.',7,6,6,5],
+'5-15':['Soft hearts','Gentle, loyal, and considerate; cozy but risk-averse.',7,5,7,3],
+'6-6':['Blissfully relaxed','Happy, easy, and unhurried; the risk is that nothing ever gets done.',9,2,9,2],
+'6-7':['Easygoing and magnetic','The relaxed partner enjoys the charismatic one’s energy, who gets a calm audience.',7,5,8,6],
+'6-8':['Laid-back and exacting','The perfectionist’s standards challenge the relaxed one, sometimes uncomfortably.',5,6,5,6],
+'6-9':['Mellow and determined','Calm all around, with one partner supplying quiet determination.',8,5,7,6],
+'6-10':['Easy and thoughtful','Warm, easy depth; peaceful, with modest challenge.',8,5,8,4],
+'6-11':['Relaxed meets rigorous','High standards meet a relaxed temperament; stretching, though sometimes tense.',4,6,5,6],
+'6-12':['Sunny and quiet','A pleasant pair with the quiet partner steadying the sunny one.',8,4,7,3],
+'6-13':['Peaceful and sociable','Easy company with low drive.',9,2,8,2],
+'6-14':['Calm with a spine','Easygoing, with the partner’s quiet firmness adding some backbone.',8,4,7,4],
+'6-15':['Gentle and cozy','Soft, loyal, and unhurried, with little push.',8,3,7,3],
+'7-7':['Two charismatic leaders','Persuasive and driven; formidable together, but competing for the lead.',4,5,7,9],
+'7-8':['Persuader and perfectionist','Charm and precision combine powerfully, with friction over standards.',4,5,5,9],
+'7-9':['Charm and calm resolve','The calm partner steadies the charismatic one; effective and warm.',6,6,7,8],
+'7-10':['Charismatic and thoughtful','Warm depth tempers drive; they stretch each other well.',6,7,7,7],
+'7-11':['Persuasion meets precision','Strong influence meets exacting standards; friction yields refinement.',4,7,5,8],
+'7-12':['Showman, quiet partner','The quiet partner gives space, though the showman can overshadow them.',5,6,5,6],
+'7-13':['Charming, willing partner','The agreeable partner follows the charismatic one happily; warm, low-challenge.',8,4,8,6],
+'7-14':['Charm meets quiet firmness','The partner can hold firm against the charm, a healthy check.',7,7,7,7],
+'7-15':['Leader with careful partner','A cautious partner tempers the leader’s boldness.',6,6,5,6],
+'8-8':['Relentless perfectionists','Intense and demanding; very effective, but joy and tenderness suffer.',3,4,4,9],
+'8-9':['Rigorous and steady','Strategic and stable; they achieve a lot with some stiffness.',5,5,5,9],
+'8-10':['Analytical and warm','The warmer partner softens the analytical drive; solid growth.',5,7,6,7],
+'8-11':['Exacting both ways','Mutually high standards; capable but critical.',3,5,4,9],
+'8-12':['Driven and withdrawn','The driver sets the pace while the quiet partner withdraws; unspoken tension.',4,5,4,6],
+'8-13':['Intense and mellow','The mellow partner eases the intensity; balanced.',6,6,6,6],
+'8-14':['Pressure meets steadiness','The partner’s calm firmness holds up under pressure; productive and growing.',5,7,5,8],
+'8-15':['Strict and cautious','Careful and exacting; safe but tense.',4,5,4,7],
+'9-9':['Stubborn steadiness','Calm but immovable; reliable, with deadlocks possible.',5,4,6,8],
+'9-10':['Steady and expressive','The expressive partner adds warmth to steady determination.',7,6,7,7],
+'9-11':['Calm resolve, exacting','Quiet firmness meets high standards; productive, with some friction.',5,6,5,8],
+'9-12':['Quiet competence','Low drama and dependable; light on emotional expression.',7,4,6,7],
+'9-13':['Firm and friendly','The friendly partner softens firmness; steady and warm.',8,4,7,6],
+'9-14':['Calm powerhouse','Calm, consistent, and quietly effective.',7,5,7,7],
+'9-15':['Steady and careful','Dependable and cautious, with little spark.',7,4,6,7],
+'10-10':['Warm, deep, a bit moody','Shared depth with an extra warm side; mutual understanding, occasional shared gloom.',6,5,8,5],
+'10-11':['Depth meets standards','Reflective warmth meets exacting rigor; fruitful if kept kind.',5,5,6,7],
+'10-12':['Gentle and reflective','Quiet, caring, and thoughtful; peaceful, with little push.',7,4,7,4],
+'10-13':['Thoughtful and mellow','Warm and easy, with room for reflection.',8,4,8,4],
+'10-14':['Depth and quiet steel','Reflective warmth paired with quiet resolve; a good balance.',7,5,7,6],
+'10-15':['Reflective and reserved','Gentle and thoughtful; comfortable but quiet.',7,4,7,4],
+'11-11':['Exacting and critical','High standards both ways; capable, but criticism can chill the marriage.',3,4,5,8],
+'11-12':['Rigorous and reserved','Careful and orderly; low conflict but little warmth.',5,3,5,6],
+'11-13':['Standards meets ease','The easygoing partner softens the rigor, which can chafe.',5,5,6,5],
+'11-14':['Rigor and steadfast calm','Exacting standards backed by a patient, firm partner.',6,5,6,7],
+'11-15':['Strict and cautious','Careful, orderly, and risk-averse; steady but constrained.',5,4,5,6],
+'12-12':['Quiet, safe, still','Peaceful, loyal, and reserved; little changes.',8,2,6,3],
+'12-13':['Quiet and mellow','Gentle and low-conflict, with little drive.',8,3,7,3],
+'12-14':['Steady and reserved','Calm with quiet firmness; dependable.',8,4,6,5],
+'12-15':['Hushed harmony','Extremely peaceful and comfortable; little stretch.',8,2,6,3],
+'13-13':['Friendly and unhurried','Easy-going company; low drive.',9,2,8,2],
+'13-14':['Mellow and quietly firm','The partner’s resolve gives the friendly one a little push.',8,4,7,4],
+'13-15':['Easy and reserved','Gentle and agreeable; comfortable but static.',8,3,7,3],
+'14-14':['Calm, occasionally stubborn','Dependable and steady, with the odd quiet standoff.',7,4,6,6],
+'14-15':['Steady and careful','Patient and loyal; a safe, modest pair.',8,3,6,4],
+'15-15':['Careful and cozy','Reserved, loyal, and risk-averse; comfortable but static.',8,2,6,3]
+};
+const D2={
+'0-4':'Two sociable people, one with extra drive. The Choleric streak gives the pair some leadership and follow-through, but both chase excitement, so budgets and boring logistics still slip unless someone deliberately owns them.',
+'0-5':'Shared warmth and talkativeness make this affectionate. The partner’s melancholic side brings depth, creativity, and sensitivity; the pure Sanguine can lift their moods but may dodge the heavier conversations the partner needs.',
+'0-6':'Fun, relaxed, and rarely tense, since neither likes conflict. The Phlegmatic side makes procrastination gentler but no less real, so money, chores, and big decisions drift until a crisis forces them.',
+'0-7':'A charismatic leader with a fun side suits the Sanguine well. The Choleric adds direction and ambition, the Sanguine adds joy; trouble comes if enthusiasm outruns commitment or charm covers for weak follow-through.',
+'0-8':'The Choleric/Melancholic partner brings strategy, high standards, and intensity. That pushes the Sanguine toward discipline, but critique and perfectionism can deflate them, so how feedback is delivered matters enormously.',
+'0-9':'A steady, quietly authoritative partner gives the Sanguine an anchor without much noise. Calmer than a typical Choleric, so conflict is rarer, though they can dig in stubbornly over principles the Sanguine finds trivial.',
+'0-10':'Reflective depth softened by a sociable streak. This Melancholic can actually enjoy the Sanguine’s company, so depth comes without much gloom, and both are expressive enough to talk honestly about feelings.',
+'0-11':'Exacting standards and driven planning meet pure spontaneity. The Sanguine may feel judged and over-managed, the partner unheard and unsupported. Growth is high for both, but only if criticism stays kind and play is protected.',
+'0-12':'A quiet, careful, dependable partner gives the Sanguine real stability without pressure. The Sanguine pulls them out socially, though a packed calendar may drain the partner, who may not say so.',
+'0-13':'Easy, friendly, and affectionate, with little conflict to speak of. Both go with the flow, so the marriage is warm but gets few nudges toward discipline, long-term planning, or hard conversations.',
+'0-14':'The Phlegmatic’s quiet backbone matters here: they can finally say no and hold firm when the Sanguine drifts. The Sanguine brings sparkle, and the partner’s steadiness offers accountability without nagging.',
+'0-15':'A reserved, careful, loyal partner gains from the Sanguine’s warmth and ease in the world; the Sanguine gains patience and depth. The risk is the partner feeling overwhelmed and withdrawing rather than speaking up.',
+'1-4':'Two big personalities, with the Sanguine side adding humor and warmth. Less grim than two Cholerics, but both still want to steer; it works when they split leadership clearly and laugh at the contest.',
+'1-5':'A blunt driver meets an expressive, sensitive partner. The Choleric’s directness can wound, while the partner’s emotional awareness teaches them softness; the partner in turn learns resilience and to state needs plainly.',
+'1-6':'A relaxed, warm partner absorbs the Choleric’s intensity and makes home feel safe. The danger is lopsidedness: the Choleric decides everything while the partner agrees cheerfully and quietly checks out.',
+'1-7':'Two natural leaders, one with charm. Persuasion eases some standoffs, so they get things done together, but both dislike losing and unspoken competition tends to surface in money, parenting, or careers.',
+'1-8':'Two intense, capable people, one adding careful analysis and high standards. Highly effective, but criticism flows both ways and warmth gets squeezed out. Deliberate affection and humor keep it from becoming all management.',
+'1-9':'Two decisive people, one with a calm, patient manner. The partner’s composure defuses fights the pure Choleric would escalate, so they win together; stubbornness is the shared flaw.',
+'1-10':'The Choleric’s drive meets a thoughtful, warm partner who offers insight and emotional range. Growth is strong if the Choleric softens delivery and the partner learns to speak up instead of absorbing it.',
+'1-11':'Two demanding people with exacting standards. They accomplish a great deal but criticize easily, and the Melancholic’s long memory for slights meets the Choleric’s bluntness. Without tenderness, respect can harden into coldness.',
+'1-12':'A driver and a quiet, careful partner. The partner rarely pushes back openly, so resentment can build silently; the Choleric must ask directly for opinions and the partner must practice giving them.',
+'1-13':'A willing, friendly partner who enjoys the Choleric’s energy and rarely argues. Home is warm and cooperative, but the partner’s agreeableness may hide real preferences, and the Choleric is never really challenged.',
+'1-14':'This Phlegmatic is the rare partner who can hold their ground. Calm yet firm, they give the Choleric a respected equal rather than a follower, which makes this a surprisingly strong match.',
+'1-15':'The Choleric leads while a careful, reserved partner brings caution and loyalty. The partner’s hesitation can irritate the Choleric, but their warnings are often right; both benefit when concerns are actually heard.',
+'2-4':'The bold, sociable partner draws the Melancholic out of their shell and into new experiences, while the Melancholic supplies depth and planning. Strong growth, though the Melancholic may find the pace and pushiness tiring.',
+'2-5':'Two emotional, expressive people who understand each other’s inner life. The Sanguine side lifts moods, but shared sensitivity can mean shared spirals, so outside friends and steady routines help.',
+'2-6':'A warm, relaxed partner soothes the Melancholic’s worries and makes home gentle. Neither pushes hard, so growth is real but slow: the Melancholic learns to loosen up and the partner learns to follow through.',
+'2-7':'A persuasive, energetic leader and a careful planner. The Choleric supplies momentum and optimism, the Melancholic supplies foresight and standards. Friction arises when the driver brushes aside the planner’s caution.',
+'2-8':'Two serious, analytical people who respect competence and thoroughness. They accomplish plenty, but shared perfectionism can make life joyless and criticism constant; play and affection need to be scheduled on purpose.',
+'2-9':'A calm, decisive partner offers stability and follow-through while the Melancholic provides depth and planning. Few explosions, which suits the Melancholic’s sensitivity, though emotional expression may run thin.',
+'2-10':'Shared depth and reflection, with the partner’s sociable streak adding lightness and conversation. The Melancholic feels understood without being dragged into gloom, and the partner can help them step outward.',
+'2-11':'Two perfectionists, one with extra drive. They build an orderly, capable household, but both notice flaws first, so criticism and silent resentment can pile up. Appreciation has to be said aloud.',
+'2-12':'Calm, reserved, and conflict-averse, so the home is peaceful. But little initiative or emotional expression means worries go unspoken and the couple can drift into parallel, quietly isolated lives.',
+'2-13':'A warm, easygoing partner soothes the Melancholic’s worries and makes company easy. The pace is gentle, which suits both, though neither pushes much change and the Melancholic’s standards go unchallenged.',
+'2-14':'A calm partner with quiet steel gives the Melancholic a dependable anchor. Steady rather than showy, they can hold firm in ways that build the Melancholic’s confidence, though both are reserved about emotions.',
+'2-15':'Two reserved, loyal, cautious people. Very safe and respectful, but they can reinforce each other’s risk-aversion and keep feelings private, so the marriage stays comfortable and static.',
+'3-4':'An energetic, bold partner gives the Phlegmatic momentum and new experiences. They may feel rushed at times, but the push is usually good for them; it works when the partner slows down to listen.',
+'3-5':'The Phlegmatic’s calm cushions an expressive, moody partner, who in turn draws feelings and creativity out of them. Supportive and affectionate, though neither forces hard decisions.',
+'3-6':'Warm, mellow, and unhurried. Both avoid conflict and let things slide, so it’s very pleasant and very low-challenge; someone has to start naming goals or the years blur together.',
+'3-7':'A charismatic leader pulls the Phlegmatic into action, often to their benefit. The risk is being carried along by charm; the Phlegmatic should voice real preferences so agreement isn’t just politeness.',
+'3-8':'A driven, analytical, critical partner with a calm Phlegmatic. Pressure and high standards can make the Phlegmatic withdraw into quiet passivity, so the partner must temper critique and the Phlegmatic must speak up.',
+'3-9':'A steady partner with calm authority and a Phlegmatic who doesn’t mind being led. Quiet teamwork with little drama; the partner should invite input so calm doesn’t become silent deference.',
+'3-10':'A thoughtful, warm partner and a patient Phlegmatic make a gentle, harmonious pair. They enjoy reflection and conversation at a slow pace, but challenge stays mild unless one of them sets goals.',
+'3-11':'A high-standard, driven planner and an easygoing Phlegmatic. The Phlegmatic may feel constantly graded while the partner feels they carry everything; kind feedback and clearly shared tasks help both.',
+'3-12':'Peaceful and steady, with two quiet people who rarely clash. The risk is stagnation: no one initiates and feelings stay unsaid. A small shared project or routine can help.',
+'3-13':'Cozy and sociable, with mutual ease and few demands. The Sanguine edge adds friends and laughter, but drive is low, so planning and hard conversations need conscious effort.',
+'3-14':'A calm pair where one partner has a quiet resolve and will actually initiate. That small spark of backbone keeps this from stalling, and the other partner appreciates the steadiness.',
+'3-15':'Two reserved, careful people who value peace and loyalty. Very comfortable, with little challenge; the partner’s melancholic streak adds some depth and worry that the Phlegmatic can calm.',
+'4-4':'Two bold, outgoing people who love action and attention. Exciting, social, and fun, with a competitive edge: both want the spotlight and the last word, so they must take turns leading.',
+'4-5':'The bold one energizes; the expressive, sensitive one needs gentleness. They share sociability, and the contrast stretches both: one learns tenderness, the other learns to state needs directly.',
+'4-6':'The energetic partner sets the pace and the easygoing partner absorbs it. Fun and low-friction, though the easygoing one may follow along without voicing preferences, and details slide.',
+'4-7':'Two magnetic, driven, sociable people. They accomplish a lot and entertain well, but both crave control and credit, so pride and competition can crowd out listening.',
+'4-8':'Enthusiasm meets rigorous analysis. The perfectionist provides the plans and standards the bold one lacks, and the bold one provides momentum and optimism. Critique can sting the more exuberant partner.',
+'4-9':'A bold, lively partner and a calm, firm one. The steady partner grounds the energy and gives it direction, while the lively one keeps them from becoming rigid or humorless.',
+'4-10':'Boldness draws out depth, and the thoughtful partner gives that boldness roots. One of the stronger growth matches: each supplies the other’s missing half while sharing a warm, social streak.',
+'4-11':'A free-spirited, bold partner with an exacting, driven one. Standards versus spontaneity create friction, but both are action-oriented, so the stretching is real if they respect each other’s methods.',
+'4-12':'An outgoing partner draws out a quiet, careful one, who offers calm and reliability in return. The risk is the quieter partner going silent rather than saying they need less noise.',
+'4-13':'The driven partner supplies initiative and the friendly one supplies ease. Warm and low-conflict with little structure, and both tend to avoid unpleasant but necessary topics.',
+'4-14':'The energetic partner meets a calm one with real resolve. The resolute partner won’t be steamrolled, which keeps the bold one honest; together they balance energy with steadiness.',
+'4-15':'A bold, social partner with a patient, careful, reserved one. The careful partner tempers risk and offers loyalty; the bold one draws them toward new experiences, gently if not pushy.',
+'5-5':'Two sensitive, expressive people who feel everything intensely. Deeply connected and creative, but moods amplify each other, and neither is steady enough to anchor the other on a bad day.',
+'5-6':'Warm and gentle, with the relaxed partner cushioning the other’s emotional swings. Affectionate and supportive, though not driven, so goals and finances need deliberate attention.',
+'5-7':'A sensitive, expressive partner and a charismatic driver. The driver’s bluntness can bruise, but their confidence steadies the sensitive one, who adds emotional depth the driver may lack.',
+'5-8':'Creativity meets analytical rigor. The analyst can seem cold or critical and the artist unfocused; each can learn from the other if criticism is gentle and creativity is given real room.',
+'5-9':'An expressive, moody partner anchored by a calm, firm one. The steady partner provides stability while the expressive one draws out warmth; stubbornness on one side can meet intensity on the other.',
+'5-10':'Kindred creatives with shared depth and expressiveness. They understand each other’s inner life, though they can feed each other’s worries; creative projects and friends outside the marriage help.',
+'5-11':'Sensitivity meets high standards and drive. Hurts can follow from blunt criticism, but so can refinement, because both feel deeply and care about doing things well.',
+'5-12':'The expressive one draws a quiet, reserved partner into conversation, while the quiet one offers calm. Gentle and caring, with a risk that important things stay unsaid.',
+'5-13':'Gentle and affectionate, with the mellow partner soothing the other’s sensitivities. There is little push for change, so comfort is high and growth depends on choosing challenges deliberately.',
+'5-14':'A moody, expressive partner anchored by a steady one with quiet firmness. The steady partner can hold boundaries calmly, and the expressive one brings warmth and imagination.',
+'5-15':'Two soft-hearted, considerate people, loyal and gentle. Cozy but cautious; they may avoid risks and hard talks, so deliberate adventures and honest check-ins keep the relationship alive.',
+'6-6':'Blissfully relaxed: happy, easy, unhurried, and rarely tense. The risk is that nothing ever gets done; planning, money, and hard conversations need an outside structure.',
+'6-7':'A relaxed partner enjoys the charismatic one’s energy, and the leader gets a calm, appreciative audience. Warm and cooperative, as long as the leader asks for real opinions.',
+'6-8':'A laid-back partner meets a perfectionist with high standards. The exacting partner’s demands can feel uncomfortable but bring discipline; the relaxed partner brings perspective and ease.',
+'6-9':'Calm all around, with one partner supplying quiet determination. Peaceful and steady with low conflict, and the determined partner moves things forward gently.',
+'6-10':'Warm, easy depth. Both are gentle and sociable, and the Melancholic side adds thoughtfulness; peaceful with modest challenge, so they may need to pick goals on purpose.',
+'6-11':'High standards meet a relaxed temperament. The planner’s drive stretches the easygoing partner, but constant correction can feel tense; clear shared tasks and gratitude help.',
+'6-12':'A pleasant, gentle pair in which the quiet partner steadies the sunny one. Low conflict and low drive, with some risk that feelings or needs go unspoken.',
+'6-13':'Peaceful, friendly company with low drive. Both enjoy ease, so the marriage is warm but needs deliberate planning to avoid drift.',
+'6-14':'Easygoing, with the partner’s quiet firmness adding backbone. The firmer partner can nudge them to act, so the couple is more reliable than two pure easygoing types.',
+'6-15':'Soft, loyal, and unhurried, with the melancholic edge adding care and caution. There is little pressure either way, so comfort is high and challenge is low.',
+'7-7':'Two persuasive, driven leaders. Formidable and charming together, but they compete for the lead and the credit; clear domains and shared goals keep the competition productive.',
+'7-8':'Charm and precision combine powerfully: one persuades, the other plans. Friction over standards and tone is likely, but the pairing is strong when each respects the other’s role.',
+'7-9':'The calm, firm partner steadies the charismatic one, who in turn brightens them. Effective and warm, with stubbornness as the shared weakness.',
+'7-10':'Warm depth tempers drive, and drive gives depth momentum. They stretch each other well: the leader learns reflection and the thoughtful partner learns to act.',
+'7-11':'Strong influence meets exacting standards. Friction over how things should be done yields refinement, if the leader listens and the planner voices concerns early.',
+'7-12':'A showman and a quiet partner: the quiet one gives space and stability, though the showman can overshadow them. They need regular, deliberate check-ins.',
+'7-13':'A charming leader and an agreeable partner who follows happily. Warm and cooperative, but low challenge; the partner’s real opinions may go unsaid.',
+'7-14':'The partner’s quiet firmness can hold against the charm, a healthy check on a persuasive personality. Warm, balanced, and surprisingly effective.',
+'7-15':'A leader with a careful, reserved partner whose caution tempers bold plans. The partner’s hesitations are useful information, but they must be invited to share them.',
+'8-8':'Two intense, demanding perfectionists. Extremely effective, but joy, tenderness, and flexibility suffer; criticism becomes constant and rest is rare, so deliberate play and praise are essential.',
+'8-9':'Strategic and stable. They achieve a lot, with the calm partner softening the perfectionist’s intensity, though some stiffness remains and emotions can go under-expressed.',
+'8-10':'The warmer partner softens the analytical drive, and the driver gives them direction. Solid growth for both: the driver learns patience and the reflective one learns assertiveness.',
+'8-11':'Mutually high standards and drive. Capable and orderly, but critical; appreciation, humor, and permission to be imperfect have to be deliberate.',
+'8-12':'The driver sets the pace while a quiet, reserved partner withdraws. Unspoken tension can build, so regular, direct check-ins matter, as does the driver asking what the partner really thinks.',
+'8-13':'The mellow, friendly partner eases the perfectionist’s intensity, who gives them direction in return. Balanced, though the mellow one may avoid conflict and the perfectionist may not notice.',
+'8-14':'Pressure meets steadiness. The partner’s calm firmness holds up under the perfectionist’s demands, so both grow: one gets pushed, the other gets grounded.',
+'8-15':'Careful and exacting. Safe, orderly, and loyal, but tense and risk-averse; warmth, spontaneity, and open emotional talk need deliberate effort.',
+'9-9':'Calm but immovable. Reliable and steady, but deadlocks are possible because neither yields easily; practiced concessions and naming the disagreement out loud prevent quiet stalemates.',
+'9-10':'The expressive, thoughtful partner adds warmth to steady determination, and the steady one gives them stability and follow-through. A balanced, quietly productive match.',
+'9-11':'Quiet firmness meets high standards. Productive, with some friction over perfectionism, but low drama; appreciation needs to be spoken since neither volunteers it.',
+'9-12':'Quiet competence. Low drama and dependable, but light on emotional expression, so they should make feelings and needs explicit rather than assuming the other knows.',
+'9-13':'The friendly partner softens the firm one, who gives them direction. Steady and warm, with modest challenge and a mild risk that the friendly one defers too often.',
+'9-14':'Calm, consistent, and quietly effective. Both are steady, which makes home predictable; the risk is shared stubbornness and a lack of fresh energy.',
+'9-15':'Dependable and cautious, with little spark. Reliable and safe, with a need to inject novelty and openness deliberately so steadiness doesn’t become rut.',
+'10-10':'Shared depth with an extra warm side. Mutual understanding and expressiveness, with occasional shared gloom; their sociability and creativity help lift each other.',
+'10-11':'Reflective warmth meets exacting rigor. Fruitful if kept kind: the warmer partner softens the edges, and the rigorous one gives structure and follow-through.',
+'10-12':'Quiet, caring, and thoughtful. Peaceful and affectionate with little push, so goals need to be chosen on purpose and feelings voiced rather than assumed.',
+'10-13':'Warm and easy, with room for reflection and conversation. Low conflict and a gentle pace, but they need deliberate goals so the ease doesn’t become drift.',
+'10-14':'Reflective warmth paired with quiet resolve. A good balance: the resolute partner provides stability and boundaries, and the reflective one provides depth and tenderness.',
+'10-15':'Gentle, thoughtful, and reserved. Comfortable but quiet; they may avoid risks and hard conversations, so honest check-ins and small adventures keep things alive.',
+'11-11':'Two exacting, driven perfectionists. Capable and orderly, but criticism can chill the marriage; tenderness, gratitude, and room for mistakes must be deliberate.',
+'11-12':'Careful and orderly. Low conflict but little warmth; the planner’s standards can quietly overwhelm the reserved partner, so affection and play need to be explicit.',
+'11-13':'The easygoing partner softens the rigor, which can chafe at times; the planner provides structure that the mellow one lacks. Works when standards stay flexible.',
+'11-14':'Exacting standards backed by a patient, firm partner. Respect and steadiness, with the firmer partner able to hold boundaries calmly when criticism gets sharp.',
+'11-15':'Careful, orderly, and risk-averse. Steady but constrained; both prefer predictability, so they should schedule spontaneity and say positive things aloud.',
+'12-12':'Peaceful, loyal, and reserved. Little changes, which is comfortable and risky; one partner needs to take the lead in suggesting something new or raising what’s unsaid.',
+'12-13':'Gentle and low-conflict, with little drive. Warm and calm, but deliberate goals and honest check-ins prevent drift and unspoken disappointment.',
+'12-14':'Calm with quiet firmness. Dependable and steady, with the firmer partner occasionally initiating, which keeps this from sliding into complete stagnation.',
+'12-15':'Extremely peaceful and comfortable, with little stretch. Safe and loyal, but both must avoid sliding into stagnation and unspoken needs.',
+'13-13':'Easygoing, friendly company with low drive. Pleasant, social, and conflict-free; planning, saving, and hard talks need conscious effort.',
+'13-14':'The partner’s resolve gives the friendly one a little push. Warm, calm, and mildly more motivated than two purely easygoing types.',
+'13-15':'Gentle and agreeable, comfortable but static. Low conflict, low risk, and a need for deliberate novelty and honest conversation.',
+'14-14':'Dependable and steady, with the odd quiet standoff. Both are calm but can dig in, so practiced concession and naming disagreements early matter.',
+'14-15':'Patient and loyal. A safe, modest pair, with the firmer partner occasionally taking initiative so that caution doesn’t harden into routine.',
+'15-15':'Reserved, loyal, and risk-averse. Comfortable but static; deliberate change, shared goals, and spoken appreciation keep them from sliding into routine.'
+};
+// Catholic axes: [fruitfulness, mutual sanctification, self-gift, reconciliation/communication]
+const S4={
+'0-0':[5,3,6,6],'1-1':[6,4,4,3],'2-2':[6,4,6,3],'3-3':[6,2,5,4],'0-1':[6,6,6,5],'0-2':[8,9,8,7],'0-3':[7,5,6,6],'1-2':[7,7,6,4],'1-3':[7,6,6,5],'2-3':[7,4,6,4],
+'0-4':[6,4,6,6],'0-5':[6,5,7,6],'0-6':[6,2,6,6],'0-7':[7,5,6,6],'0-8':[7,7,6,4],'0-9':[7,6,6,6],'0-10':[7,7,8,7],'0-11':[7,7,6,4],'0-12':[7,7,7,6],'0-13':[6,3,6,7],'0-14':[7,6,7,7],'0-15':[7,6,7,6],
+'1-4':[6,4,5,5],'1-5':[6,6,6,4],'1-6':[7,5,6,6],'1-7':[6,4,5,4],'1-8':[6,5,5,3],'1-9':[7,5,5,5],'1-10':[7,7,7,5],'1-11':[6,5,5,3],'1-12':[7,6,6,4],'1-13':[7,5,6,6],'1-14':[8,7,6,6],'1-15':[7,6,6,5],
+'2-4':[7,8,7,6],'2-5':[6,5,7,5],'2-6':[7,7,7,7],'2-7':[7,7,6,5],'2-8':[6,5,6,3],'2-9':[8,6,6,5],'2-10':[7,5,7,5],'2-11':[6,4,6,3],'2-12':[6,3,6,3],'2-13':[7,5,6,6],'2-14':[8,6,6,5],'2-15':[6,3,6,4],
+'3-4':[7,7,6,6],'3-5':[7,6,7,6],'3-6':[6,3,6,6],'3-7':[7,7,6,5],'3-8':[6,6,5,3],'3-9':[7,5,6,5],'3-10':[7,5,7,6],'3-11':[6,5,5,3],'3-12':[6,3,6,4],'3-13':[6,2,6,6],'3-14':[7,4,6,5],'3-15':[6,3,6,4],
+'4-4':[6,4,5,5],'4-5':[6,5,6,5],'4-6':[6,4,6,6],'4-7':[6,5,5,5],'4-8':[7,6,5,4],'4-9':[7,5,6,6],'4-10':[7,8,7,6],'4-11':[7,7,6,4],'4-12':[7,7,7,6],'4-13':[6,4,6,7],'4-14':[7,6,6,6],'4-15':[7,6,7,6],
+'5-5':[5,4,7,4],'5-6':[6,5,7,6],'5-7':[6,6,6,4],'5-8':[6,6,6,4],'5-9':[7,6,7,6],'5-10':[7,6,8,6],'5-11':[6,6,6,4],'5-12':[6,6,7,5],'5-13':[6,5,7,6],'5-14':[7,6,7,6],'5-15':[6,5,7,5],
+'6-6':[6,2,6,6],'6-7':[6,5,6,6],'6-8':[6,6,6,5],'6-9':[7,5,6,6],'6-10':[7,5,7,7],'6-11':[6,6,6,5],'6-12':[6,4,6,5],'6-13':[6,2,6,7],'6-14':[7,5,6,6],'6-15':[6,4,7,6],
+'7-7':[6,4,5,4],'7-8':[6,5,5,4],'7-9':[7,6,5,5],'7-10':[7,7,7,6],'7-11':[7,7,6,4],'7-12':[6,6,6,5],'7-13':[7,5,6,6],'7-14':[7,7,6,6],'7-15':[7,6,6,5],
+'8-8':[6,4,5,3],'8-9':[7,5,5,4],'8-10':[7,7,7,5],'8-11':[6,5,5,3],'8-12':[6,5,5,3],'8-13':[6,6,6,5],'8-14':[7,7,6,5],'8-15':[6,5,5,4],
+'9-9':[7,4,5,4],'9-10':[7,6,7,6],'9-11':[7,6,6,4],'9-12':[7,4,6,4],'9-13':[7,5,6,6],'9-14':[8,5,6,5],'9-15':[7,4,6,4],
+'10-10':[6,5,7,5],'10-11':[7,6,6,4],'10-12':[6,4,7,5],'10-13':[7,5,7,7],'10-14':[8,6,7,6],'10-15':[7,4,7,5],
+'11-11':[6,4,5,3],'11-12':[6,4,6,3],'11-13':[6,5,6,5],'11-14':[7,6,6,5],'11-15':[6,4,6,4],
+'12-12':[6,3,6,4],'12-13':[6,3,6,5],'12-14':[7,4,6,5],'12-15':[6,3,6,4],
+'13-13':[6,2,6,7],'13-14':[7,4,6,6],'13-15':[6,3,6,5],
+'14-14':[7,4,6,5],'14-15':[7,4,6,5],
+'15-15':[6,3,6,4]
+};
+// Fruitfulness / formation: warmth + discipline coverage, energy for a full home, united parenting, faith transmission
+const F2={
+'0-0':5,'1-1':5,'2-2':5,'3-3':4,'0-1':8,'0-2':8,'0-3':5,'1-2':6,'1-3':8,'2-3':7,
+'0-4':7,'0-5':7,'0-6':5,'0-7':8,'0-8':8,'0-9':8,'0-10':7,'0-11':7,'0-12':7,'0-13':5,'0-14':6,'0-15':6,
+'1-4':7,'1-5':7,'1-6':8,'1-7':6,'1-8':5,'1-9':6,'1-10':7,'1-11':5,'1-12':6,'1-13':7,'1-14':7,'1-15':6,
+'2-4':7,'2-5':7,'2-6':7,'2-7':6,'2-8':5,'2-9':6,'2-10':6,'2-11':5,'2-12':5,'2-13':7,'2-14':6,'2-15':5,
+'3-4':6,'3-5':6,'3-6':4,'3-7':7,'3-8':6,'3-9':7,'3-10':6,'3-11':6,'3-12':5,'3-13':4,'3-14':5,'3-15':5,
+'4-4':6,'4-5':6,'4-6':6,'4-7':7,'4-8':8,'4-9':8,'4-10':7,'4-11':7,'4-12':6,'4-13':6,'4-14':6,'4-15':6,
+'5-5':6,'5-6':6,'5-7':7,'5-8':7,'5-9':7,'5-10':7,'5-11':7,'5-12':6,'5-13':6,'5-14':6,'5-15':5,
+'6-6':5,'6-7':8,'6-8':8,'6-9':8,'6-10':7,'6-11':8,'6-12':6,'6-13':4,'6-14':6,'6-15':6,
+'7-7':6,'7-8':6,'7-9':7,'7-10':7,'7-11':7,'7-12':6,'7-13':7,'7-14':6,'7-15':6,
+'8-8':5,'8-9':6,'8-10':7,'8-11':5,'8-12':6,'8-13':7,'8-14':7,'8-15':6,
+'9-9':5,'9-10':6,'9-11':6,'9-12':5,'9-13':7,'9-14':6,'9-15':6,
+'10-10':5,'10-11':7,'10-12':5,'10-13':6,'10-14':5,'10-15':5,
+'11-11':5,'11-12':5,'11-13':7,'11-14':6,'11-15':6,
+'12-12':4,'12-13':6,'12-14':5,'12-15':4,
+'13-13':4,'13-14':5,'13-15':5,
+'14-14':5,'14-15':4,
+'15-15':4
+};
+const R=T.map(()=>[]);
+for(let i=0;i<16;i++)for(let j=i;j<16;j++){
+  const a=oi(T[i]),b=oi(T[j]),k=Math.min(a,b)+'-'+Math.max(a,b),pure=a<4&&b<4,e=pure?B[k]:E[k];
+  const ax=S4[k].slice();ax[0]=F2[k];
+  R[i][j]=R[j][i]={t:e[0],d:D2[k]||e[1],g:pure?e[2]:null,ax,list:[[k,1]],v:[Math.sqrt(.2*ax[0]**2+.4*ax[1]**2+.2*ax[2]**2+.2*ax[3]**2),...ax]};
+}
+const HN=[
+'Decisive, protective, and a natural provider; the risk is harshness, so headship works best when he leads with patience and asks for counsel.',
+'A planner who leads with strategy and high standards; a reliable provider, but exacting and critical unless he practices gentleness.',
+'A charismatic, optimistic leader who inspires the family; he must make sure charm is backed by follow-through and listening.',
+'Calm, steady authority; his composure makes headship feel safe, though he may dig in and confuse firmness with stubbornness.',
+'A careful, exacting provider who leads by planning; dependable, but perfectionism and criticism can weigh on the home.',
+'Thoughtful and conscientious, but leads cautiously; decisions can stall, and he may withdraw instead of directing.',
+'Warm, reflective, and approachable; he leads by conversation more than command and can struggle to be firm.',
+'Quiet and dependable; he leads by example, but is reserved and indecisive, so the family may wait on decisions.',
+'Energetic and inspiring with some drive; he leads with enthusiasm but needs discipline to keep commitments.',
+'Expressive and caring, yet moody and inconsistent; headship benefits from routines and a trusted advisor.',
+'A fun, warm presence who struggles with consistency and finances; headship requires deliberate structure.',
+'Easygoing and affectionate; he avoids conflict and may under-lead, so important decisions can drift.',
+'Calm with quiet resolve; he leads without noise and can step up when it matters.',
+'Gentle, careful, and loyal, but hesitant; initiative has to be cultivated or the household drifts.',
+'Friendly and agreeable; a pleasant head who tends to avoid hard decisions and conflict.',
+'Peaceful and dependable but passive; headship demands initiative that does not come naturally.'];
+const WN=[
+'A capable, efficient manager of home and children; strong organization and drive, but may be impatient with softness and a slow pace.',
+'An organized, high-standard homemaker and devoted mother; exacting expectations can pressure the family.',
+'A lively, confident mother who runs a busy, social household; energy is high, patience for routine varies.',
+'A steady, firm mother who keeps the home calm and consistent; discipline without drama.',
+'A devoted, systematic mother with high standards; keeps an orderly home, but perfectionism can drain her.',
+'A deeply caring, attentive mother who is sensitive to each child; prone to worry and to feeling overwhelmed.',
+'A warm, thoughtful mother, affectionate and attentive; creative and expressive, though moods fluctuate.',
+'A gentle, patient, quietly devoted mother; reliable and calm, though she may carry burdens silently.',
+'A vivacious, energetic mother who makes home fun and gets things done, though routines can slip.',
+'An affectionate, creative mother with strong feelings; warm but emotionally intense and sometimes scattered.',
+'A joyful, playful mother who makes memories; less naturally consistent with schedules and chores.',
+'A warm, relaxed, easy mother; children feel loved and safe, though structure can be lax.',
+'A calm, patient mother with a quiet backbone; keeps order without fuss.',
+'A gentle, careful, steady mother; loyal and nurturing, with a tendency to hold back her own needs.',
+'A kind, relaxed, affectionate mother; easy to be around, but may avoid discipline and conflict.',
+'A patient, calm, nurturing mother, the classic steady presence, though she may need encouragement to speak up.'];
+const DM=[9,8,8,7,6,4,5,3,7,5,5,4,5,2,3,2],HF=[8,8,9,9,7,5,6,4,6,4,4,3,6,3,3,3],MF=[5,5,6,7,7,7,8,8,7,8,7,8,8,8,9,9];
+const cl=x=>Math.max(1,Math.min(10,x));
+const R2=T.map((_,i)=>T.map((_,j)=>{
+  const b=R[i][j],gap=DM[i]-DM[j],ten=Math.max(0,-gap);
+  let ac=b.ax[0],gr=b.ax[1],li=b.ax[2],pe=b.ax[3];
+  ac+=(HF[i]-6)*.25+(MF[j]-6)*.25;
+  if(ten>0)pe-=Math.min(3,ten*.6);else if(gap>=1&&gap<=4)pe+=.5;
+  if(gap>5)gr-=Math.min(1.5,(gap-5)*.5);
+  let x;
+  if(ten>=2)x='She is the more naturally assertive partner, so the traditional division asks her to defer in ways that take deliberate effort and mutual respect.';
+  else if(gap>5)x='The wide gap in assertiveness risks decisions flowing one way unless he actively asks for her counsel.';
+  else if(Math.abs(gap)<=1)x='Similar assertiveness means headship needs explicit agreement on who decides what.';
+  else x='His stronger lead and her gentler style give the roles a clear, natural fit.';
+  return{t:b.t,d:'Husband as head: '+HN[i]+'\nWife as mother: '+WN[j]+'\nTogether: '+b.d+'\n'+x,g:null,ax:[ac,gr,li,pe].map(cl),list:[[0,1]]};
+}));
+let trad=false,RR=R;
+const MET=['Overall','Fruitfulness / formation','Mutual sanctification','Mutual charity','Reconciliation / communication'];
+let met=0;
+const grid=document.getElementById("grid"),detail=document.getElementById("detail"),tabs=document.getElementById("tabs");
+let h="<tr><th></th>"+T.map(t=>`<th class="c"><span class="u">${sh(t)}</span></th>`).join("")+"</tr>";
+T.forEach((a,i)=>{
+  h+=`<tr${i%4==0&&i?' class="gap"':''}><th class="r"><span class="u">${sh(a)}</span></th>`;
+  T.forEach((b,j)=>{h+=`<td data-i="${i}" data-j="${j}"></td>`});
+  h+="</tr>";
+});
+grid.innerHTML=h;
+const DIA=document.getElementById('dia');
+(function(){const s=Math.ceil((grid.offsetWidth+grid.offsetHeight)/Math.SQRT2)+24;DIA.style.width=s+'px';DIA.style.height=s+'px'})();
+const cells=[...grid.querySelectorAll("td")];
+const W=[25,25,25,25];
+const val=r=>{if(met)return r.ax[met-1];const s=W.reduce((a,b)=>a+b,0)||1;return Math.exp(r.ax.reduce((a,x,k)=>a+W[k]/s*Math.log(x),0))};
+function recolor(){
+  const all=[];for(let i=0;i<16;i++)for(let j=0;j<16;j++)all.push(val(RR[i][j]));
+  const lo=Math.min(...all),hi=Math.max(...all);
+  cells.forEach(td=>{
+    const v=val(RR[+td.dataset.i][+td.dataset.j]);
+    td.style.background=`hsl(${(v-lo)/(hi-lo||1)*120} 65% 70%)`;td.innerHTML='<span class="u">'+String(+v.toFixed(1))+'</span>';
+  });
+}
+MET.forEach((m,k)=>{
+  const b=document.createElement("button");b.textContent=m;if(!k)b.className="on";
+  b.onclick=()=>{met=k;tabs.querySelectorAll("button").forEach((e,n)=>e.className=n==k?"on":"");recolor()};
+  tabs.append(b);
+});
+recolor();
+const SL=document.getElementById('sliders'),LAB=['Fruitfulness / formation','Mutual sanctification','Mutual charity','Reconciliation / communication'];
+function lab(){const s=W.reduce((a,b)=>a+b,0)||1;SL.querySelectorAll('b').forEach((e,k)=>e.textContent=Math.round(W[k]/s*100)+'%')}
+LAB.forEach((l,k)=>{
+  const w=document.createElement('label'),t=document.createElement('span'),b=document.createElement('b'),r=document.createElement('input');
+  t.append(l+': ',b);r.type='range';r.min=0;r.max=100;r.value=25;
+  r.oninput=()=>{W[k]=+r.value;met=0;tabs.querySelectorAll('button').forEach((e,n)=>e.className=n==0?'on':'');lab();recolor()};
+  w.append(t,r);SL.append(w);
+});
+lab();
+const MD=document.getElementById('mode'),HINT=document.getElementById('modehint');
+['Equal partners (symmetric)','Traditional: husband head, wife mother'].forEach((m,k)=>{
+  const b=document.createElement('button');b.textContent=m;if(!k)b.className='on';
+  b.onclick=()=>{trad=!!k;RR=trad?R2:R;MD.querySelectorAll('button').forEach((e,n)=>e.className=n==k?'on':'');
+    HINT.textContent=trad?'Husband on the left edge, wife on the right edge (not symmetric).':'Symmetric: each pair reads the same in either order.';
+    document.getElementById('lbl').textContent=trad?'Husband':'Partner A';document.getElementById('lbr').textContent=trad?'Wife':'Partner B';
+    recolor();const a=grid.querySelector('td.active');if(a)show(a)};
+  MD.append(b);
+});
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+function show(td){
+  const i=+td.dataset.i,j=+td.dataset.j,r=RR[i][j],b=[r.t,r.d,r.g];
+  cells.forEach(c=>c.classList.remove("active"));
+  grid.querySelectorAll("th.hl").forEach(e=>e.classList.remove("hl"));
+  td.classList.add("active");
+  grid.rows[i+1].cells[0].classList.add("hl");
+  grid.rows[0].cells[j+1].classList.add("hl");
+  detail.innerHTML="";
+  detail.append(el('h2',0,trad?'Husband: '+nm(T[i])+'  ·  Wife: '+nm(T[j]):nm(T[i])+' + '+nm(T[j])),el('p','t',b[0]));
+  const m=el("div","meters");
+  MET.slice(1).forEach((l,k)=>{
+    const v=r.ax[k],row=el("div","m"),bar=el("i"),f=el("u");
+    f.style.width=v*10+"%";f.style.background=`hsl(${(v-1)/9*120} 60% 55%)`;
+    bar.append(f);row.append(el("span",0,l),bar,el("b",0,v.toFixed(1)));m.append(row);
+  });
+  detail.append(m,el("p",0,b[1]));
+  if(r.list.length>1){
+    const s=el("p","s","Blended from: "+r.list.map(([k,v])=>{
+      const [x,y]=k.split("-").map(Number);
+      return Math.round(v*100)+"% "+(x==y?N[x]+" × "+N[x]:N[x]+" + "+N[y])+" (“"+B[k][0]+"”)";
+    }).join("; "));
+    detail.append(s);
+  }
+  if(b[2]){const g=el('p');g.append(el('strong',0,'Growth: '),b[2]);detail.append(g);}
+}
+let pinned=null;
+function unpin(){
+  pinned=null;
+  cells.forEach(c=>c.classList.remove('dim','active'));
+  grid.querySelectorAll('th').forEach(t=>t.classList.remove('dim','hl'));
+  detail.replaceChildren(el('p','hint','Hover over a cell to see the pairing.'));
+}
+document.addEventListener('click',e=>{if(pinned&&!e.target.closest('td,.tabs,.sliders,#detail'))unpin()});
+function cross(td){
+  const i=+td.dataset.i,j=+td.dataset.j;
+  cells.forEach(c=>c.classList.toggle('dim',+c.dataset.i!==i&&+c.dataset.j!==j));
+  for(let r=0;r<16;r++)grid.rows[r+1].cells[0].classList.toggle('dim',r!==i);
+  for(let c=0;c<16;c++)grid.rows[0].cells[c+1].classList.toggle('dim',c!==j);
+}
+cells.forEach(td=>{
+  td.addEventListener('mouseenter',()=>{if(!pinned)show(td)});
+  td.addEventListener('click',()=>{if(pinned===td){unpin();return}pinned=td;show(td);cross(td)});
+});
+</script>
+</body>
+</html>
